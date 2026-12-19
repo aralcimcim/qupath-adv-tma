@@ -15,8 +15,8 @@ Use the [QuPath desktop application](https://qupath.github.io/) version 0.7.x. T
    https://github.com/aralcimcim/qupath-adv-tma
    ```
 
-5. Find **Advanced TMA** under **Aral Cimcim extensions**.
-6. Click **Install** and confirm the version. Choose a QuPath user directory if prompted.
+5. Expand **Aral Cimcim extensions** and find **Advanced TMA**.
+6. Click **+** beside Advanced TMA, select **v0.1.0** and click **Install**. Choose a QuPath user directory if prompted.
 
 Open **Extensions → Advanced TMA → Control Panel**. If the command is missing, restart QuPath. Remove any older manually installed copy before using the catalog.
 
