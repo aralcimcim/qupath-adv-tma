@@ -1,0 +1,58 @@
+name: Build and release
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+      - name: Build and test
+        run: ./gradlew --no-daemon clean build
+      - name: Check catalog and service provider
+        run: |
+          tag=$(jq -er '.extensions[0].releases[0].name' catalog.json)
+          jar="qupath-adv-tma-${tag#v}.jar"
+          test "$(jq -er '.extensions[0].releases[0].main_url' catalog.json)" = "https://github.com/aralcimcim/qupath-adv-tma/releases/download/$tag/$jar"
+          test "$(unzip -p "build/libs/$jar" META-INF/services/qupath.lib.gui.extensions.QuPathExtension)" = "qupath.ext.advtma.AdvancedTmaExtension"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            test "$GITHUB_REF_NAME" = "$tag"
+            mkdir dist
+            cp "build/libs/$jar" dist/
+          fi
+      - uses: actions/upload-artifact@v4
+        if: github.ref_type == 'tag'
+        with:
+          name: extension
+          path: dist/*.jar
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: extension
+          path: dist
+      - name: Publish tested JAR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.jar --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Advanced TMA $GITHUB_REF_NAME" \
+            --notes "Review TMA grids, correct missing flags and inspect H&E tissue QC with viewer overlays. In QuPath 0.7.x, add https://github.com/$GITHUB_REPOSITORY in Extensions → Manage extensions → Manage extension catalogs, then install Advanced TMA."

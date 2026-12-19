@@ -1,0 +1,22 @@
+{
+  "name": "Aral Cimcim extensions",
+  "description": "Tools for tissue microarray review in QuPath.",
+  "extensions": [
+    {
+      "name": "Advanced TMA",
+      "description": "Review TMA grids, correct missing flags and inspect H&E tissue coverage and centroid offsets with a viewer overlay.",
+      "author": "Aral Cimcim",
+      "homepage": "https://github.com/aralcimcim/qupath-adv-tma",
+      "releases": [
+        {
+          "name": "v0.1.0",
+          "main_url": "https://github.com/aralcimcim/qupath-adv-tma/releases/download/v0.1.0/qupath-adv-tma-0.1.0.jar",
+          "version_range": {
+            "min": "v0.7.0",
+            "max": "v0.7.99"
+          }
+        }
+      ]
+    }
+  ]
+}
